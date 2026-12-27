@@ -1,5 +1,5 @@
 -- CreateEnum
-CREATE TYPE "Role" AS ENUM ('USER', 'EMPLOYEE', 'ADMIN');
+CREATE TYPE "Role" AS ENUM ('USER', 'EMPLOYER', 'ADMIN');
 
 -- CreateTable
 CREATE TABLE "User" (
