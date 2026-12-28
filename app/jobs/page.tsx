@@ -10,11 +10,13 @@ async function JobList(){
         <>
             <ul>
                 {jobs.map((job) => (
-                    <div className='box'>
-                        <h1 className='jobId'>{job.id}</h1>
+                    <li className='box'>
+                        <h1 className='jobId'>{job.title}</h1>
                         <p className='jobCompany'>{job.company}</p>
+                        <p>{job.location ?? "ไม่ระบุ  "}</p>
                         <a href={job.url} target='_blank' rel='noopener noreferrer'>{job.url}</a>
-                    </div>
+                        
+                    </li>
                 ))}
             </ul>
         </>
