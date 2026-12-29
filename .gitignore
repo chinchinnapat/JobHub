@@ -46,3 +46,6 @@ next-env.d.ts
 
 #api
 sample.json
+
+#cookies
+cookies.txt
