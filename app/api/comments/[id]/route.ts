@@ -9,11 +9,11 @@ export async function DELETE(req: Request, {params}: {params: Promise<{id: strin
             return NextResponse.json({error: "unauthorized - missing token"}, {status: 401})
         }
 
-        const rawId = params
-        const commentId = Number(rawId)
+        const rawId = await params
+        const commentId = parseInt(rawId.id, 10)
 
         if(isNaN(commentId)){
-            return NextResponse.json({error: "invalid commment id"}, {status: 400})
+            return NextResponse.json({error: "invalid comment id"}, {status: 400})
         }
 
         const comment = await prisma.comment.findUnique({
@@ -39,7 +39,7 @@ export async function DELETE(req: Request, {params}: {params: Promise<{id: strin
             where: {id: commentId}
         })
 
-        return NextResponse.json(deleteComment, {status: 200})
+        return NextResponse.json({message: "delete comment successfully"}, {status: 200})
 
     }catch(err){
         console.error("cannot delete comment: ",err)
