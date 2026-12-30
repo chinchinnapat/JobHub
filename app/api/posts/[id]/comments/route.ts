@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
-import { jwtVerify } from "jose";
-import { cookies } from "next/headers";
+import { getAuthUser } from "@/lib/auth";
 import {prisma} from "../../../../../lib/prisma"
-import { verify } from "crypto";
 
 const getJwtSecret = () => {
     const secret = process.env.JWT_SECRET
@@ -11,19 +9,10 @@ const getJwtSecret = () => {
 }
 
 export async function POST(req: Request, {params}: {params: Promise<{id: string}>}){
-    const cookieStore = await cookies()
-    const tokencookie = cookieStore.get("token")
+    const user = await getAuthUser()
 
-    if(!tokencookie){
+    if(!user){
         return NextResponse.json({error: "unauthorized - missing token"}, {status: 401})
-    }
-
-    let payload: any
-    try{
-        const verified = await jwtVerify(tokencookie.value, getJwtSecret())
-        payload = verified.payload
-    }catch{
-        return NextResponse.json({error: "unauthorized - invalid token"}, {status: 401})
     }
 
     const resolvedParams = await params
@@ -62,7 +51,7 @@ export async function POST(req: Request, {params}: {params: Promise<{id: string}
             data: {
                 content: cleanContent,
                 postId: postId,
-                authorId: payload.userId
+                authorId: user.userId
             },
             select: {
                 id: true,

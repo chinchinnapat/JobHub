@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { jwtVerify } from "jose";
-import { cookies } from "next/headers";
+import { getAuthUser } from "@/lib/auth";
 import {prisma} from '../../../../lib/prisma'
 
 const getJwtSecret = () => {
@@ -21,7 +20,7 @@ export async function GET(req: Request, {params}: {params: Promise<{id: string}>
         const post = await prisma.post.findUnique({
             where: {id: postId},
             include: {
-                author: {select:{name: true, email: true}},
+                author: {select:{name: true,}},
                 comments: {
                     include: {
                         author: {select:{name: true}}
@@ -44,19 +43,10 @@ export async function GET(req: Request, {params}: {params: Promise<{id: string}>
 }
 
 export async function DELETE(req: Request, {params}: {params: Promise<{id: string}>}){
-    const cookieStore = await cookies()
-    const tokenCookie = cookieStore.get("token")
+    const user = await getAuthUser()
 
-    if(!tokenCookie){
+    if(!user){
         return NextResponse.json({error: "unauthorized - missing token"}, {status: 401})
-    }
-
-    let payload: any
-    try{
-        const verified = await jwtVerify(tokenCookie.value, getJwtSecret())
-        payload = verified.payload
-    }catch{
-        return NextResponse.json({error: 'unauthorized - invalid token'}, {status: 401})
     }
 
     const resolvedParams = await params
@@ -74,8 +64,8 @@ export async function DELETE(req: Request, {params}: {params: Promise<{id: strin
             return NextResponse.json({error: "post not found"}, {status: 404})
         }
 
-        const isOwner = post.authorId === payload.userId
-        const isAdmin = payload.role === 'ADMIN'
+        const isOwner = post.authorId === user.userId
+        const isAdmin = user.role === 'ADMIN'
 
         if(!isOwner && !isAdmin){
             return NextResponse.json({error: "forbidden - you are not owner"}, {status: 403})
@@ -95,23 +85,14 @@ export async function DELETE(req: Request, {params}: {params: Promise<{id: strin
 
 export async function PATCH(req: Request, {params}: {params: Promise<{id: string}>}){
     try{
-        const cookieStore = await cookies()
-        const tokenCookie = cookieStore.get("token")
+        const user = await getAuthUser()
 
-        if(!tokenCookie){
+        if(!user){
             return NextResponse.json({error: "unauthorized - missing token"}, {status: 401})
         }
 
-        let payload: any
-        try{
-        const verified = await jwtVerify(tokenCookie.value, getJwtSecret())
-        payload = verified.payload
-        }catch{
-            return NextResponse.json({error: "unauthorized - invalid token"}, {status: 401})
-        }
-
         const resolvedParams = await params
-        const postId = parseInt(resolvedParams.id)
+        const postId = parseInt(resolvedParams.id, 10)
         
         if(isNaN(postId)){
             return NextResponse.json({error: "invalid post id"}, {status: 400})
@@ -125,8 +106,8 @@ export async function PATCH(req: Request, {params}: {params: Promise<{id: string
             return NextResponse.json({error: "post not found"}, {status: 404})
         }
 
-        const isAuthor = (existingPost.authorId === payload.userId)
-        const isAdmin = (payload.role === "ADMIN")
+        const isAuthor = (existingPost.authorId === user.userId)
+        const isAdmin = (user.role === "ADMIN")
 
         if(!isAuthor && !isAdmin){
             return NextResponse.json({error: "forbidden - you can only edit your own post"}, {status: 403})
