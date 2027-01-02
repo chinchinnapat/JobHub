@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { jwtVerify } from "jose";
+import {prisma} from "@/lib/prisma"
 
 export type AuthUser = {userId: number, role: string}
 
@@ -16,9 +17,16 @@ export async function getAuthUser(): Promise<AuthUser | null>{
     }
 
     try{
-        const {payload} = await jwtVerify(token, getJwtSecret)
+        const {payload} = await jwtVerify(token, getJwtSecret())
         if (typeof payload.userId !== "number" || typeof payload.role !== "string") return null
-        return {userId: payload.userId, role: payload.role}
+
+        const dbUser = await prisma.user.findUnique({
+            where: {id: payload.userId},
+            select: {id: true, role: true, tokenVersion: true}
+        })
+        if(!dbUser || payload.tokenVersion != dbUser.tokenVersion) return null
+
+        return {userId: dbUser.id, role: dbUser.role,}
     }catch{
         return null
     }

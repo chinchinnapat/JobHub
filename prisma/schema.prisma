@@ -20,6 +20,7 @@ model User{
   name String
   role Role @default(USER)
   createdAt DateTime @default(now())
+  tokenVersion Int @default(0)
   posts Post[]
   comments Comment[]
   savedJobs SavedJob[]

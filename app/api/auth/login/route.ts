@@ -55,7 +55,8 @@ export async function POST(req: Request){
         const token = await new SignJWT({
             userId: user.id,
             email: user.email,
-            role: user.role
+            role: user.role,
+            tokenVersion: user.tokenVersion
         })
 
             .setProtectedHeader({alg: 'HS256'})
